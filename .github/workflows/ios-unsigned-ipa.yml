@@ -1,0 +1,77 @@
+name: iOS unsigned IPA
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned .app and package IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          PROJ=AmberAlertSearcher.xcodeproj
+          SCHEME=AmberAlertSearcher
+          SIGN_ARGS=(
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=""
+            DEVELOPMENT_TEAM=""
+            CODE_SIGN_STYLE=Manual
+          )
+
+          APP_PATH=""
+          if xcodebuild -project "$PROJ" \
+              -scheme "$SCHEME" \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$PWD/build/AmberAlertSearcher.xcarchive" \
+              archive \
+              "${SIGN_ARGS[@]}"; then
+            APP_PATH="$(find "$PWD/build/AmberAlertSearcher.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -n 1)"
+          else
+            echo "xcodebuild archive failed; falling back to build (still unsigned)."
+            xcodebuild -project "$PROJ" \
+              -scheme "$SCHEME" \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath "$PWD/build/DerivedData" \
+              build \
+              "${SIGN_ARGS[@]}"
+            APP_PATH="$(find "$PWD/build/DerivedData/Build/Products" -name '*.app' -path '*iphoneos*' | head -n 1)"
+          fi
+
+          if [ -z "${APP_PATH:-}" ] || [ ! -d "$APP_PATH" ]; then
+            echo "Could not locate built .app"
+            exit 1
+          fi
+          echo "Using app: $APP_PATH"
+
+          rm -rf Payload AmberAlertSearcher_unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload AmberAlertSearcher_unsigned.ipa
+          ls -la AmberAlertSearcher_unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmberAlertSearcher-unsigned-ipa
+          path: AmberAlertSearcher_unsigned.ipa
+          if-no-files-found: error
