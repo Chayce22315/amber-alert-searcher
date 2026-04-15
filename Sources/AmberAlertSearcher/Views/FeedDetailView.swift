@@ -9,6 +9,8 @@ struct FeedDetailView: View {
                 Text(item.title)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Label(item.publishedText, systemImage: "clock")
                     .font(.subheadline)
@@ -18,11 +20,14 @@ struct FeedDetailView: View {
                     Text(summary)
                         .font(.body)
                         .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Link(destination: item.detailURL) {
                     Label("Open official poster on NCMEC", systemImage: "safari")
                         .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(red: 0.95, green: 0.55, blue: 0.12))
@@ -30,6 +35,7 @@ struct FeedDetailView: View {
                 ShareLink(item: item.detailURL) {
                     Label("Share poster link", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
                 }
                 .buttonStyle(.bordered)
 
@@ -38,10 +44,15 @@ struct FeedDetailView: View {
                 )
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .padding(.bottom, 24)
         }
+        .scrollIndicators(.visible)
         .navigationTitle("Case")
         .navigationBarTitleDisplayMode(.inline)
     }

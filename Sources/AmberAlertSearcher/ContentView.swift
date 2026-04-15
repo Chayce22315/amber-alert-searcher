@@ -27,13 +27,17 @@ struct ContentView: View {
                             )
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             .listRowBackground(Color.clear)
 
-                            HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 Link("AMBER program (DOJ)", destination: URL(string: "https://amberalert.ojp.gov/")!)
                                 Link("NCMEC AMBER info", destination: URL(string: "https://www.missingkids.org/gethelpnow/amber")!)
                             }
                             .font(.footnote)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .listRowBackground(Color.clear)
                         }
 
@@ -56,10 +60,14 @@ struct ContentView: View {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text(item.title)
                                                 .font(.headline)
+                                                .lineLimit(5)
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
                                             Text(item.publishedText)
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                 }
                             }
@@ -76,9 +84,11 @@ struct ContentView: View {
                         }
                     }
                     .refreshable { await model.load() }
+                    .listStyle(.plain)
                 }
             }
             .navigationTitle("Alert Search")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: FeedItem.self) { FeedDetailView(item: $0) }
             .searchable(text: $model.searchText, prompt: "Search titles and details")
             .toolbar {
